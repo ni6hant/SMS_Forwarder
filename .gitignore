@@ -1,0 +1,23 @@
+# Gradle
+.gradle/
+build/
+app/build/
+captures/
+
+# Local config
+local.properties
+
+# IDE
+.idea/
+*.iml
+.kotlin/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# APKs/binaries (keep source; artifacts handled separately)
+*.apk
+*.aab
+*.keystore
+*.jks
