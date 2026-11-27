@@ -4,19 +4,26 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import android.app.role.RoleManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.ni6hant.smsforwarder.BuildConfig
 import com.ni6hant.smsforwarder.data.db.SettingsEntity
+import com.ni6hant.smsforwarder.telephony.SmsProcessor
 
 @Composable
 fun SettingsScreen(settingsVm: SettingsViewModel) {
     val settings by settingsVm.settings.collectAsState()
     val blocked by settingsVm.blocked.collectAsState()
+    val ctx = LocalContext.current
+    val roleGranted = remember { (ctx.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_SMS) == true) }
     var destInput by remember(settings.destination) { mutableStateOf(settings.destination ?: "") }
     var confirmChecked by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("SMS Forwarder", style = MaterialTheme.typography.headlineSmall)
         Text("Disclosure: This app can automatically forward incoming SMS to a destination you configure. SMS may contain sensitive information. Forwarding is OFF by default. Enable only after you understand and accept this.")
+        Text("Default SMS role: ${if (roleGranted) "Granted" else "Not granted (receive/forward may be unavailable)"}")
         OutlinedTextField(
             value = destInput,
             onValueChange = { destInput = it },
@@ -34,7 +41,7 @@ fun SettingsScreen(settingsVm: SettingsViewModel) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text("Forwarding: ${if (settings.forwardingEnabled) "ON" else "OFF"}")
             Spacer(Modifier.width(12.dp))
-            Button(onClick = { settingsVm.setForwarding(!settings.forwardingEnabled) }, enabled = settings.destinationConfirmed) {
+            Button(onClick = { settingsVm.setForwarding(!settings.forwardingEnabled) }, enabled = settings.destinationConfirmed && roleGranted) {
                 Text(if (settings.forwardingEnabled) "Disable" else "Enable")
             }
         }
@@ -43,6 +50,12 @@ fun SettingsScreen(settingsVm: SettingsViewModel) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(b)
                 TextButton(onClick = { settingsVm.unblock(b) }) { Text("Unblock") }
+            }
+        }
+        if (BuildConfig.DEBUG) {
+            val ctx = LocalContext.current
+            Button(onClick = { SmsProcessor.process(ctx, "5550100", "Test message ${System.currentTimeMillis()}") }) {
+                Text("Simulate incoming SMS (debug)")
             }
         }
     }

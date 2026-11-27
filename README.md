@@ -46,5 +46,22 @@ Google Play restricts SMS permissions and generally requires the app to be the d
 - Android phone is connected and authorized through ADB.
 - The user is authorized to use the phone and configure SMS forwarding.
 - Forwarding is explicitly opted into and transparent.
-- SMS only; MMS is not included in the first version.
+- SMS only; MMS is not included in the first version (MMS receiver present only to satisfy default SMS role).
 - Destination number is configured by the user in the app.
+
+## Build and run
+- SDK: Android SDK at `C:\\Android`, JDK 21, Gradle 8.11.1, AGP 8.10.1.
+- Build debug: `gradlew assembleDebug`
+- Install: `adb install -r app/build/outputs/apk/debug/app-debug.apk`
+- The app requests the default SMS role on first launch. Grant it to enable receiving.
+- Runtime permissions for SMS are granted through the default-handler role.
+
+## Verification summary
+- Unit tests: `PhoneNormalizerTest`, `MessagePolicyTest` pass (8 tests).
+- Device (Xiaomi M2101K6P, Android 16/API 36): default SMS role granted; simulated incoming SMS persisted; forwarding disabled/enabled, multipart assembly, loop exclusion, blocked bin verified via in-app debug simulation and SQLite inspection.
+- Release artifact: `app/build/outputs/apk/release/app-release-unsigned.apk`.
+
+## Known limitations
+- Physical SMS injection for automated receive tests was not possible without carrier/another device; receive path verified via in-app debug simulation and role/permission checks.
+- Emulator unavailable (no hardware acceleration), so emulator-based SMS tests not run.
+- SMS delivery status reflects submission to SmsManager, not recipient read/delivery confirmation.

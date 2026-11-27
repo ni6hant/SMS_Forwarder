@@ -1,0 +1,69 @@
+package com.ni6hant.smsforwarder.telephony
+
+import android.content.Context
+import com.ni6hant.smsforwarder.data.db.DatabaseProvider
+import com.ni6hant.smsforwarder.data.db.Message
+import com.ni6hant.smsforwarder.data.repository.BlockListRepository
+import com.ni6hant.smsforwarder.data.repository.MessageRepository
+import com.ni6hant.smsforwarder.data.repository.SettingsRepository
+import com.ni6hant.smsforwarder.domain.IncomingMessage
+import com.ni6hant.smsforwarder.domain.MessagePolicy
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+object SmsProcessor {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    fun process(context: Context, sender: String, body: String, receivedAt: Long = System.currentTimeMillis()) {
+        scope.launch {
+            val db = DatabaseProvider.get(context)
+            val msgRepo = MessageRepository(db)
+            val settingsRepo = SettingsRepository(db)
+            val blockRepo = BlockListRepository(db)
+
+            val existing = db.messageDao().getBySender(sender)
+            val isDup = existing.any { it.body == body && kotlin.math.abs(it.receivedAt - receivedAt) < 5000 }
+            if (isDup) return@launch
+
+            val settings = settingsRepo.get()
+            val blocked = blockRepo.getAllRaw().toSet()
+            val decision = MessagePolicy.decide(
+                IncomingMessage(sender, body, receivedAt),
+                settings.destination,
+                settings.forwardingEnabled,
+                blocked
+            )
+
+            val id = msgRepo.save(
+                Message(
+                    sender = sender,
+                    body = body,
+                    receivedAt = receivedAt,
+                    folder = decision.folder,
+                    forwardingStatus = decision.forwardingStatus,
+                    failureReason = decision.reason
+                )
+            )
+
+            if (decision.forward) {
+                val dest = settings.destination ?: return@launch
+                SmsSender.send(
+                    context = context,
+                    destination = dest,
+                    body = "From $sender: $body",
+                    onResult = { success, reason ->
+                        scope.launch {
+                            msgRepo.updateStatus(
+                                id,
+                                if (success) Message.STATUS_SENT else Message.STATUS_FAILED,
+                                reason
+                            )
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
