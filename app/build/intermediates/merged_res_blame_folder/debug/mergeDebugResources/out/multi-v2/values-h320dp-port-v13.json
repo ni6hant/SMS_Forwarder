@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.ni6hant.smsforwarder.app-mergeDebugResources-72:/values-h320dp-port-v13/values-h320dp-port-v13.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\ni6hant\\.gradle\\caches\\8.11.1\\transforms\\f4df170ab60779fe78143df36ecf9b38\\transformed\\material-1.12.0\\res\\values-h320dp-port-v13\\values-h320dp-port-v13.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "63",
+                        "endOffsets": "114"
+                    }
+                }
+            ]
+        }
+    ]
+}
