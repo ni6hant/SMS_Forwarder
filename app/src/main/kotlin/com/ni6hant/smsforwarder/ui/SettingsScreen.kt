@@ -15,6 +15,7 @@ import com.ni6hant.smsforwarder.telephony.SmsProcessor
 fun SettingsScreen(settingsVm: SettingsViewModel) {
     val settings by settingsVm.settings.collectAsState()
     val blocked by settingsVm.blocked.collectAsState()
+    val saveStatus by settingsVm.saveStatus.collectAsState()
     val ctx = LocalContext.current
     val roleGranted = remember { (ctx.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_SMS) == true) }
     var destInput by remember(settings.destination) { mutableStateOf(settings.destination ?: "") }
@@ -38,6 +39,7 @@ fun SettingsScreen(settingsVm: SettingsViewModel) {
             onClick = { settingsVm.setDestination(destInput, confirmChecked) },
             enabled = destInput.isNotBlank() && confirmChecked
         ) { Text("Save destination") }
+        saveStatus?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text("Forwarding: ${if (settings.forwardingEnabled) "ON" else "OFF"}")
             Spacer(Modifier.width(12.dp))
