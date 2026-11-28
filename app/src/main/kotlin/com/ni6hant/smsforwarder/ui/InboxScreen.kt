@@ -9,32 +9,40 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ni6hant.smsforwarder.data.db.Message
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
-fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel) {
+fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, onOpenConversation: (String) -> Unit) {
     val messages by messagesVm.inbox.collectAsState()
     val settings by settingsVm.settings.collectAsState()
+    val grouped = messages.groupBy { it.sender }
+        .mapValues { (_, v) -> v.maxByOrNull { it.receivedAt }!! }
+        .toList()
+        .sortedByDescending { it.second.receivedAt }
+
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Forwarding: ${if (settings.forwardingEnabled) "ON" else "OFF"}", style = MaterialTheme.typography.titleMedium)
             Button(onClick = { settingsVm.setForwarding(false) }) { Text("Disable") }
         }
         LazyColumn(Modifier.weight(1f)) {
-            items(messages, key = { it.id }) { m ->
-                MessageRow(m, onBlock = { settingsVm.block(m.sender) })
+            items(grouped, key = { it.first }) { (sender, latest) ->
+                Card(Modifier.fillMaxWidth().padding(8.dp).clickable { onOpenConversation(sender) }) {
+                    Column(Modifier.padding(12.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(sender, style = MaterialTheme.typography.labelLarge)
+                            Text(formatTime(latest.receivedAt), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Text(latest.body, maxLines = 2)
+                        Text("Status: ${latest.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
         }
     }
 }
 
-@Composable
-fun MessageRow(m: Message, onBlock: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(8.dp)) {
-        Column(Modifier.padding(12.dp)) {
-            Text(m.sender, style = MaterialTheme.typography.labelLarge)
-            Text(m.body)
-            Text("Status: ${m.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = onBlock) { Text("Block sender") }
-        }
-    }
-}
+private fun formatTime(ts: Long): String =
+    SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(Date(ts))

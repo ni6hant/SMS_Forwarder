@@ -1,0 +1,37 @@
+package com.ni6hant.smsforwarder.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.ni6hant.smsforwarder.data.db.Message
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+@Composable
+fun ConversationScreen(messagesVm: MessagesViewModel, sender: String) {
+    val all by messagesVm.inbox.collectAsState()
+    val blocked by messagesVm.blocked.collectAsState()
+    val msgs = (all + blocked).filter { it.sender == sender }.sortedBy { it.receivedAt }
+    Column(Modifier.fillMaxSize()) {
+        Text("Conversation with $sender", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(12.dp))
+        LazyColumn(Modifier.weight(1f)) {
+            items(msgs, key = { it.id }) { m ->
+                Card(Modifier.fillMaxWidth().padding(8.dp)) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(m.body)
+                        Text(formatTime(m.receivedAt), style = MaterialTheme.typography.bodySmall)
+                        Text("Status: ${m.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatTime(ts: Long): String =
+    SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(ts))
