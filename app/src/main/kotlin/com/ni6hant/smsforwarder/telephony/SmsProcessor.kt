@@ -8,6 +8,7 @@ import com.ni6hant.smsforwarder.data.repository.MessageRepository
 import com.ni6hant.smsforwarder.data.repository.SettingsRepository
 import com.ni6hant.smsforwarder.domain.IncomingMessage
 import com.ni6hant.smsforwarder.domain.MessagePolicy
+import com.ni6hant.smsforwarder.domain.PhoneNormalizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,6 +30,31 @@ object SmsProcessor {
 
             val settings = settingsRepo.get()
             if (!settings.consentGranted) return@launch
+
+            // Handle STOP reply from forwarding destination: block the last forwarded sender.
+            if (PhoneNormalizer.equalsNormalized(sender, settings.destination) &&
+                body.trim().equals("STOP", ignoreCase = true)
+            ) {
+                val toBlock = settings.lastForwardedSender
+                if (!toBlock.isNullOrBlank()) {
+                    blockRepo.block(toBlock)
+                    msgRepo.moveSenderToBlocked(toBlock)
+                }
+                settingsRepo.setLastForwardedSender(null)
+                msgRepo.save(
+                    Message(
+                        sender = sender,
+                        body = body,
+                        receivedAt = receivedAt,
+                        folder = Message.FOLDER_INBOX,
+                        forwardingStatus = Message.STATUS_LOOP_EXCLUDED,
+                        failureReason = "stop_command",
+                        subscriptionId = subscriptionId
+                    )
+                )
+                return@launch
+            }
+
             val blocked = blockRepo.getAllRaw().toSet()
             val decision = MessagePolicy.decide(
                 IncomingMessage(sender, body, receivedAt),
@@ -63,6 +89,9 @@ object SmsProcessor {
                                 if (success) Message.STATUS_SENT else Message.STATUS_FAILED,
                                 reason
                             )
+                            if (success) {
+                                settingsRepo.setLastForwardedSender(sender)
+                            }
                         }
                     }
                 )

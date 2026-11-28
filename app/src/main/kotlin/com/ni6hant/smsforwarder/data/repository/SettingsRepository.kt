@@ -30,4 +30,9 @@ class SettingsRepository(private val db: AppDatabase) {
         db.settingsDao().upsert(cur.copy(consentGranted = granted))
         android.util.Log.d("SettingsRepo", "upsert done")
     }
+
+    suspend fun setLastForwardedSender(sender: String?) {
+        val cur = get()
+        db.settingsDao().upsert(cur.copy(lastForwardedSender = sender))
+    }
 }
