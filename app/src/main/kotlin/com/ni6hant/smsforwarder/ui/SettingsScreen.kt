@@ -62,7 +62,7 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
             Text("Forwarding: ${if (settings.forwardingEnabled) "ON" else "OFF"}")
             Spacer(Modifier.width(12.dp))
             Button(onClick = { settingsVm.setForwarding(!settings.forwardingEnabled) }, enabled = settings.destinationConfirmed && roleGranted) {
-                Text(if (settings.forwardingEnabled) "Disable" else "Enable")
+                Text(if (settings?.forwardingEnabled == true) "Disable" else "Enable")
             }
         }
         Text("Consent: ${if (settings.consentGranted) "Granted" else "Not granted"}")

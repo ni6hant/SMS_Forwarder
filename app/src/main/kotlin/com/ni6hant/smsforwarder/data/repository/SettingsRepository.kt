@@ -3,10 +3,9 @@ package com.ni6hant.smsforwarder.data.repository
 import com.ni6hant.smsforwarder.data.db.AppDatabase
 import com.ni6hant.smsforwarder.data.db.SettingsEntity
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 
 class SettingsRepository(private val db: AppDatabase) {
-    fun observe(): Flow<SettingsEntity> = db.settingsDao().observe().map { it ?: SettingsEntity() }
+    fun observe(): Flow<SettingsEntity?> = db.settingsDao().observe()
 
     suspend fun get(): SettingsEntity = db.settingsDao().get() ?: SettingsEntity()
 
@@ -27,6 +26,8 @@ class SettingsRepository(private val db: AppDatabase) {
 
     suspend fun setConsent(granted: Boolean) {
         val cur = get()
+        android.util.Log.d("SettingsRepo", "setConsent granted=$granted cur=$cur")
         db.settingsDao().upsert(cur.copy(consentGranted = granted))
+        android.util.Log.d("SettingsRepo", "upsert done")
     }
 }

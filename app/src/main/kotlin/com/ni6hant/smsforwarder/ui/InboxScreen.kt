@@ -39,7 +39,7 @@ fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, on
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Forwarding: ${if (settings.forwardingEnabled) "ON" else "OFF"}", style = MaterialTheme.typography.titleMedium)
+            Text("Forwarding: ${if (settings?.forwardingEnabled == true) "ON" else "OFF"}", style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (selectionMode) {
                     Button(onClick = {

@@ -8,6 +8,7 @@ import com.ni6hant.smsforwarder.data.db.SettingsEntity
 import com.ni6hant.smsforwarder.data.repository.BlockListRepository
 import com.ni6hant.smsforwarder.data.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +21,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val blockRepo = BlockListRepository(db)
 
     val settings: StateFlow<SettingsEntity> = settingsRepo.observe()
+        .map { it ?: SettingsEntity() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsEntity())
 
     val blocked: StateFlow<Set<String>> = blockRepo.observeNormalized()
@@ -44,8 +46,10 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setConsent(granted: Boolean) = viewModelScope.launch {
+        android.util.Log.d("SettingsVM", "setConsent called granted=$granted")
         settingsRepo.setConsent(granted)
         if (!granted) settingsRepo.setForwardingEnabled(false)
+        android.util.Log.d("SettingsVM", "setConsent done")
     }
 
     fun block(sender: String) = viewModelScope.launch { blockRepo.block(sender) }
