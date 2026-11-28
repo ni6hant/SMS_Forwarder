@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -20,26 +21,74 @@ fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, on
     val messages by messagesVm.inbox.collectAsState()
     val settings by settingsVm.settings.collectAsState()
     val ctx = LocalContext.current
+    var selectionMode by remember { mutableStateOf(false) }
+    val selected = remember { mutableStateListOf<String>() }
+    var searchQuery by remember { mutableStateOf("") }
+    var hideOtp by remember { mutableStateOf(false) }
+
     val grouped = messages.groupBy { it.sender }
         .mapValues { (_, v) -> v.maxByOrNull { it.receivedAt }!! }
         .toList()
+        .filter { (sender, latest) ->
+            val q = searchQuery.trim().lowercase()
+            val matchesQuery = q.isEmpty() || sender.lowercase().contains(q) || latest.body.lowercase().contains(q)
+            val notOtp = !hideOtp || !latest.body.lowercase().contains("otp")
+            matchesQuery && notOtp
+        }
         .sortedByDescending { it.second.receivedAt }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("Forwarding: ${if (settings.forwardingEnabled) "ON" else "OFF"}", style = MaterialTheme.typography.titleMedium)
-            Button(onClick = { settingsVm.setForwarding(false) }) { Text("Disable") }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (selectionMode) {
+                    Button(onClick = {
+                        selected.forEach { settingsVm.block(it) }
+                        selected.clear()
+                        selectionMode = false
+                    }, enabled = selected.isNotEmpty()) { Text("Block selected") }
+                    TextButton(onClick = { selectionMode = false; selected.clear() }) { Text("Cancel") }
+                } else {
+                    TextButton(onClick = { selectionMode = true }) { Text("Select") }
+                    Button(onClick = { settingsVm.setForwarding(false) }) { Text("Disable") }
+                }
+            }
         }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                label = { Text("Search") },
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(8.dp))
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Hide OTP", style = MaterialTheme.typography.bodySmall)
+                Switch(checked = hideOtp, onCheckedChange = { hideOtp = it })
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         LazyColumn(Modifier.weight(1f)) {
             items(grouped, key = { it.first }) { (sender, latest) ->
-                Card(Modifier.fillMaxWidth().padding(8.dp).clickable { onOpenConversation(sender) }) {
-                    Column(Modifier.padding(12.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(sender, style = MaterialTheme.typography.labelLarge)
-                            Text("${SimLabel.label(ctx, latest.subscriptionId)} • ${formatTime(latest.receivedAt)}", style = MaterialTheme.typography.bodySmall)
+                Card(Modifier.fillMaxWidth().padding(8.dp).clickable(enabled = !selectionMode) { onOpenConversation(sender) }) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (selectionMode) {
+                            Checkbox(
+                                checked = selected.contains(sender),
+                                onCheckedChange = { checked ->
+                                    if (checked) selected.add(sender) else selected.remove(sender)
+                                }
+                            )
+                            Spacer(Modifier.width(8.dp))
                         }
-                        Text(latest.body, maxLines = 2)
-                        Text("Status: ${latest.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
+                        Column(Modifier.weight(1f)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(sender, style = MaterialTheme.typography.labelLarge)
+                                Text("${SimLabel.label(ctx, latest.subscriptionId)} • ${formatTime(latest.receivedAt)}", style = MaterialTheme.typography.bodySmall)
+                            }
+                            Text(latest.body, maxLines = 2)
+                            Text("Status: ${latest.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }
