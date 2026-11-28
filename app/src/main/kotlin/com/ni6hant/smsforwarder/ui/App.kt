@@ -22,7 +22,7 @@ fun SmsForwarderApp(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel
     Scaffold(
         bottomBar = {
             NavigationBar {
-                val items = listOf("inbox" to "Inbox", "blocked" to "Blocked", "settings" to "Settings")
+                val items = listOf("inbox" to "Forward", "blocked" to "Don't Forward", "settings" to "Settings")
                 items.forEach { (route, label) ->
                     NavigationBarItem(
                         selected = currentRoute == route || currentRoute?.startsWith("conversation") == true && route == "inbox",
@@ -47,7 +47,7 @@ fun SmsForwarderApp(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel
     ) { pad ->
         NavHost(navController = nav, startDestination = "inbox", modifier = Modifier.padding(pad)) {
             composable("inbox") { InboxScreen(messagesVm, settingsVm) { sender -> nav.navigate("conversation/${Uri.encode(sender)}") } }
-            composable("blocked") { BlockedScreen(messagesVm, settingsVm) }
+            composable("blocked") { BlockedScreen(messagesVm, settingsVm) { sender -> nav.navigate("conversation/${Uri.encode(sender)}") } }
             composable("settings") { SettingsScreen(settingsVm, messagesVm) }
             composable(
                 "conversation/{sender}",

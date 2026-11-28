@@ -1,41 +1,91 @@
 package com.ni6hant.smsforwarder.ui
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.ni6hant.smsforwarder.data.db.Message
+import com.ni6hant.smsforwarder.telephony.SimLabel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
-fun BlockedScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel) {
+fun BlockedScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, onOpenConversation: (String) -> Unit) {
     val messages by messagesVm.blocked.collectAsState()
-    val blockedSenders = messages.map { it.sender }.distinct()
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Blocked bin", style = MaterialTheme.typography.titleMedium)
-            TextButton(onClick = { messagesVm.clearBlocked() }) { Text("Clear") }
+    val ctx = LocalContext.current
+    var selectionMode by remember { mutableStateOf(false) }
+    val selected = remember { mutableStateListOf<String>() }
+    var searchQuery by remember { mutableStateOf("") }
+
+    val grouped = messages.groupBy { it.sender }
+        .mapValues { (_, v) -> v.maxByOrNull { it.receivedAt }!! }
+        .toList()
+        .filter { (sender, latest) ->
+            val q = searchQuery.trim().lowercase()
+            q.isEmpty() || sender.lowercase().contains(q) || latest.body.lowercase().contains(q)
         }
-        if (blockedSenders.isNotEmpty()) {
-            Text("Blocked senders:", modifier = Modifier.padding(horizontal = 12.dp))
-            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                blockedSenders.forEach { sender ->
-                    AssistChip(onClick = { settingsVm.unblock(sender) }, label = { Text("$sender (unblock)") })
+        .sortedByDescending { it.second.receivedAt }
+
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("Don't Forward", style = MaterialTheme.typography.titleMedium)
+            if (selectionMode) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        selected.forEach { settingsVm.unblock(it) }
+                        selected.clear()
+                        selectionMode = false
+                    }, enabled = selected.isNotEmpty()) { Text("Unblock selected") }
+                    TextButton(onClick = { selectionMode = false; selected.clear() }) { Text("Cancel") }
                 }
+            } else {
+                TextButton(onClick = { selectionMode = true }) { Text("Select") }
             }
         }
-        LazyColumn {
-            items(messages, key = { it.id }) { m ->
-                Card(Modifier.fillMaxWidth().padding(8.dp)) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(m.sender, style = MaterialTheme.typography.labelLarge)
-                        Text(m.body)
-                        Text("Status: ${m.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            label = { Text("Search") },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+        )
+        Spacer(Modifier.height(8.dp))
+        LazyColumn(Modifier.weight(1f)) {
+            items(grouped, key = { it.first }) { (sender, latest) ->
+                Card(Modifier.fillMaxWidth().padding(8.dp).combinedClickable(
+                    onClick = { if (!selectionMode) onOpenConversation(sender) },
+                    onLongClick = { selectionMode = true; if (!selected.contains(sender)) selected.add(sender) }
+                )) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (selectionMode) {
+                            Checkbox(
+                                checked = selected.contains(sender),
+                                onCheckedChange = { checked ->
+                                    if (checked) selected.add(sender) else selected.remove(sender)
+                                }
+                            )
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(sender, style = MaterialTheme.typography.labelLarge)
+                                Text("${SimLabel.label(ctx, latest.subscriptionId)} • ${formatTime(latest.receivedAt)}", style = MaterialTheme.typography.bodySmall)
+                            }
+                            Text(latest.body, maxLines = 2)
+                            Text("Status: ${latest.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
             }
         }
     }
 }
+
+private fun formatTime(ts: Long): String =
+    SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(Date(ts))
