@@ -1,5 +1,6 @@
 package com.ni6hant.smsforwarder.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,7 +13,10 @@ fun ConsentScreen(
     onDecline: () -> Unit
 ) {
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("SMS Forwarding Consent", style = MaterialTheme.typography.headlineSmall)
