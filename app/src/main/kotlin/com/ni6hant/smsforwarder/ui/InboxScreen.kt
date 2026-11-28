@@ -104,4 +104,4 @@ fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, on
 }
 
 private fun formatTime(ts: Long): String =
-    SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(Date(ts))
+    SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(ts))
