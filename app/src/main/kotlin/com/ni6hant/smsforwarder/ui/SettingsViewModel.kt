@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.ni6hant.smsforwarder.data.db.DatabaseProvider
 import com.ni6hant.smsforwarder.data.db.SettingsEntity
 import com.ni6hant.smsforwarder.data.repository.BlockListRepository
+import com.ni6hant.smsforwarder.data.repository.MessageRepository
 import com.ni6hant.smsforwarder.data.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -19,6 +20,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val db = DatabaseProvider.get(app)
     private val settingsRepo = SettingsRepository(db)
     private val blockRepo = BlockListRepository(db)
+    private val messageRepo = MessageRepository(db)
 
     val settings: StateFlow<SettingsEntity> = settingsRepo.observe()
         .map { it ?: SettingsEntity() }
@@ -52,6 +54,12 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         android.util.Log.d("SettingsVM", "setConsent done")
     }
 
-    fun block(sender: String) = viewModelScope.launch { blockRepo.block(sender) }
-    fun unblock(sender: String) = viewModelScope.launch { blockRepo.unblock(sender) }
+    fun block(sender: String) = viewModelScope.launch {
+        blockRepo.block(sender)
+        messageRepo.moveSenderToBlocked(sender)
+    }
+    fun unblock(sender: String) = viewModelScope.launch {
+        blockRepo.unblock(sender)
+        messageRepo.moveSenderToInbox(sender)
+    }
 }
