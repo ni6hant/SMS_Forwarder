@@ -50,7 +50,6 @@ fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, on
                     TextButton(onClick = { selectionMode = false; selected.clear() }) { Text("Cancel") }
                 } else {
                     TextButton(onClick = { selectionMode = true }) { Text("Select") }
-                    Button(onClick = { settingsVm.setForwarding(false) }) { Text("Disable") }
                 }
             }
         }
