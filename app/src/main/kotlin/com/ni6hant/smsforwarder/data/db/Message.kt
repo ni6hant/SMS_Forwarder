@@ -28,5 +28,6 @@ data class Message(
         const val STATUS_BLOCKED = "BLOCKED"
         const val STATUS_DISABLED = "DISABLED"
         const val STATUS_UNSUPPORTED = "UNSUPPORTED"
+        const val STATUS_IMPORTED = "IMPORTED"
     }
 }

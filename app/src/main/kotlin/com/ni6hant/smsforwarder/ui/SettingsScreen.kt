@@ -9,10 +9,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.ni6hant.smsforwarder.BuildConfig
 import com.ni6hant.smsforwarder.data.db.SettingsEntity
+import com.ni6hant.smsforwarder.ui.MessagesViewModel
 import com.ni6hant.smsforwarder.telephony.SmsProcessor
 
 @Composable
-fun SettingsScreen(settingsVm: SettingsViewModel) {
+fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel) {
     val settings by settingsVm.settings.collectAsState()
     val blocked by settingsVm.blocked.collectAsState()
     val saveStatus by settingsVm.saveStatus.collectAsState()
@@ -59,6 +60,9 @@ fun SettingsScreen(settingsVm: SettingsViewModel) {
         Text("Consent: ${if (settings.consentGranted) "Granted" else "Not granted"}")
         Button(onClick = { settingsVm.setConsent(false) }, enabled = settings.consentGranted) {
             Text("Revoke consent")
+        }
+        Button(onClick = { messagesVm.importExisting(ctx) }, enabled = settings.consentGranted) {
+            Text("Import existing SMS (not forwarded)")
         }
         Text("Blocked senders: ${blocked.size}")
         blocked.forEach { b ->

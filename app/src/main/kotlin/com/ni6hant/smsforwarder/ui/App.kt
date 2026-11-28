@@ -44,7 +44,7 @@ fun SmsForwarderApp(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel
         NavHost(navController = nav, startDestination = "inbox", modifier = Modifier.padding(pad)) {
             composable("inbox") { InboxScreen(messagesVm, settingsVm) }
             composable("blocked") { BlockedScreen(messagesVm) }
-            composable("settings") { SettingsScreen(settingsVm) }
+            composable("settings") { SettingsScreen(settingsVm, messagesVm) }
         }
     }
 }
