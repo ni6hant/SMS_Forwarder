@@ -1,6 +1,6 @@
 package com.ni6hant.smsforwarder.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -70,7 +70,10 @@ fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, on
         Spacer(Modifier.height(8.dp))
         LazyColumn(Modifier.weight(1f)) {
             items(grouped, key = { it.first }) { (sender, latest) ->
-                Card(Modifier.fillMaxWidth().padding(8.dp).clickable(enabled = !selectionMode) { onOpenConversation(sender) }) {
+                Card(Modifier.fillMaxWidth().padding(8.dp).combinedClickable(
+                    onClick = { if (!selectionMode) onOpenConversation(sender) },
+                    onLongClick = { selectionMode = true; if (!selected.contains(sender)) selected.add(sender) }
+                )) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (selectionMode) {
                             Checkbox(
