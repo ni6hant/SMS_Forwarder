@@ -28,12 +28,14 @@ object SmsProcessor {
             if (isDup) return@launch
 
             val settings = settingsRepo.get()
+            if (!settings.consentGranted) return@launch
             val blocked = blockRepo.getAllRaw().toSet()
             val decision = MessagePolicy.decide(
                 IncomingMessage(sender, body, receivedAt),
                 settings.destination,
                 settings.forwardingEnabled,
-                blocked
+                blocked,
+                settings.consentGranted
             )
 
             val id = msgRepo.save(

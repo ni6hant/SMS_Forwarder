@@ -12,7 +12,7 @@ class MessagePolicyTest {
     fun loopExcluded() {
         val d = MessagePolicy.decide(
             IncomingMessage("111", "hi", 1L),
-            "111", true, emptySet()
+            "111", true, emptySet(), true
         )
         assertEquals("LOOP_EXCLUDED", d.forwardingStatus)
         assertFalse(d.forward)
@@ -22,7 +22,7 @@ class MessagePolicyTest {
     fun blocked() {
         val d = MessagePolicy.decide(
             IncomingMessage("222", "hi", 1L),
-            "111", true, setOf("222")
+            "111", true, setOf("222"), true
         )
         assertEquals("BLOCKED", d.forwardingStatus)
         assertFalse(d.forward)
@@ -32,7 +32,7 @@ class MessagePolicyTest {
     fun disabled() {
         val d = MessagePolicy.decide(
             IncomingMessage("333", "hi", 1L),
-            "111", false, emptySet()
+            "111", false, emptySet(), true
         )
         assertEquals("DISABLED", d.forwardingStatus)
         assertFalse(d.forward)
@@ -42,7 +42,7 @@ class MessagePolicyTest {
     fun queuedWhenEnabled() {
         val d = MessagePolicy.decide(
             IncomingMessage("333", "hi", 1L),
-            "111", true, emptySet()
+            "111", true, emptySet(), true
         )
         assertEquals("QUEUED", d.forwardingStatus)
         assertTrue(d.forward)
@@ -52,7 +52,7 @@ class MessagePolicyTest {
     fun loopPrecedenceOverBlocked() {
         val d = MessagePolicy.decide(
             IncomingMessage("111", "hi", 1L),
-            "111", true, setOf("111")
+            "111", true, setOf("111"), true
         )
         assertEquals("LOOP_EXCLUDED", d.forwardingStatus)
     }

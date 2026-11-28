@@ -18,8 +18,17 @@ object MessagePolicy {
         message: IncomingMessage,
         destination: String?,
         forwardingEnabled: Boolean,
-        blockedNormalized: Set<String>
+        blockedNormalized: Set<String>,
+        consentGranted: Boolean = false
     ): PolicyDecision {
+        if (!consentGranted) {
+            return PolicyDecision(
+                folder = MessageFolder.INBOX,
+                forward = false,
+                forwardingStatus = "DISABLED",
+                reason = "consent_not_granted"
+            )
+        }
         // Loop exclusion takes precedence.
         if (PhoneNormalizer.equalsNormalized(message.sender, destination)) {
             return PolicyDecision(

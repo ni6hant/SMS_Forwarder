@@ -43,6 +43,11 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         settingsRepo.setThemeMode(mode)
     }
 
+    fun setConsent(granted: Boolean) = viewModelScope.launch {
+        settingsRepo.setConsent(granted)
+        if (!granted) settingsRepo.setForwardingEnabled(false)
+    }
+
     fun block(sender: String) = viewModelScope.launch { blockRepo.block(sender) }
     fun unblock(sender: String) = viewModelScope.launch { blockRepo.unblock(sender) }
 }

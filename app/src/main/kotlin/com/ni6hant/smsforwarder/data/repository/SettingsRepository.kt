@@ -24,4 +24,9 @@ class SettingsRepository(private val db: AppDatabase) {
         val cur = get()
         db.settingsDao().upsert(cur.copy(themeMode = mode))
     }
+
+    suspend fun setConsent(granted: Boolean) {
+        val cur = get()
+        db.settingsDao().upsert(cur.copy(consentGranted = granted))
+    }
 }

@@ -56,6 +56,10 @@ fun SettingsScreen(settingsVm: SettingsViewModel) {
                 Text(if (settings.forwardingEnabled) "Disable" else "Enable")
             }
         }
+        Text("Consent: ${if (settings.consentGranted) "Granted" else "Not granted"}")
+        Button(onClick = { settingsVm.setConsent(false) }, enabled = settings.consentGranted) {
+            Text("Revoke consent")
+        }
         Text("Blocked senders: ${blocked.size}")
         blocked.forEach { b ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

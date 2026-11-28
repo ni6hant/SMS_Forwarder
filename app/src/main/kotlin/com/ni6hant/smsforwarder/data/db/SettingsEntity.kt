@@ -9,7 +9,8 @@ data class SettingsEntity(
     val destination: String? = null,
     val forwardingEnabled: Boolean = false,
     val destinationConfirmed: Boolean = false,
-    val themeMode: String = "system"
+    val themeMode: String = "system",
+    val consentGranted: Boolean = false
 ) {
     companion object {
         const val THEME_SYSTEM = "system"

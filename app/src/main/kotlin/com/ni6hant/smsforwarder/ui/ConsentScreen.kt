@@ -1,0 +1,35 @@
+package com.ni6hant.smsforwarder.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun ConsentScreen(
+    onAccept: () -> Unit,
+    onDecline: () -> Unit
+) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("SMS Forwarding Consent", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            "This app can read incoming SMS messages and forward their contents and sender " +
+                "information to a phone number you configure. SMS may contain one-time passwords, " +
+                "banking alerts, and other private or sensitive information."
+        )
+        Text(
+            "Forwarding is off by default and will only start after you explicitly accept and " +
+                "configure a destination. You can view or revoke this consent at any time in Settings, " +
+                "which immediately stops forwarding."
+        )
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = onAccept) { Text("I Agree") }
+            OutlinedButton(onClick = onDecline) { Text("Decline & Exit") }
+        }
+    }
+}

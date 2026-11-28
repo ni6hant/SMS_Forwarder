@@ -51,7 +51,6 @@ Google Play restricts SMS permissions and generally requires the app to be the d
 
 ## Download
 [![Download from GitHub](app/assets/github.png)](https://github.com/ni6hant/SMS_Forwarder/releases/latest)
-[![Get it on Google Play](app/assets/play.png)](https://play.google.com/store/apps/details?id=com.ni6hant.smsforwarder)
 
 ## Build and run
 - SDK: Android SDK at `C:\\Android`, JDK 21, Gradle 8.11.1, AGP 8.10.1.
