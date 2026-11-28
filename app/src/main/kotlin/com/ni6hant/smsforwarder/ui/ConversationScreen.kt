@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -26,7 +27,12 @@ fun ConversationScreen(messagesVm: MessagesViewModel, sender: String) {
             items(msgs, key = { it.id }) { m ->
                 Card(Modifier.fillMaxWidth().padding(8.dp)) {
                     Column(Modifier.padding(12.dp)) {
-                        Text(m.body)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(m.body)
+                            if (m.forwardingStatus == Message.STATUS_SENT) {
+                                Text(" >>", color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
                         Text("${SimLabel.label(ctx, m.subscriptionId)} • ${formatTime(m.receivedAt)}", style = MaterialTheme.typography.bodySmall)
                         Text("Status: ${m.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
                     }

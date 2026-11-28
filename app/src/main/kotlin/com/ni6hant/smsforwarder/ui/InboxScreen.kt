@@ -85,7 +85,12 @@ fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, on
                         }
                         Column(Modifier.weight(1f)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(sender, style = MaterialTheme.typography.labelLarge)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(sender, style = MaterialTheme.typography.labelLarge)
+                                    if (latest.forwardingStatus == Message.STATUS_SENT) {
+                                        Text(" >>", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
                                 Text("${SimLabel.label(ctx, latest.subscriptionId)} • ${formatTime(latest.receivedAt)}", style = MaterialTheme.typography.bodySmall)
                             }
                             Text(latest.body, maxLines = 2)
