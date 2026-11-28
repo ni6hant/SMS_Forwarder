@@ -37,6 +37,10 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         settingsRepo.setForwardingEnabled(enabled)
     }
 
+    fun setThemeMode(mode: String) = viewModelScope.launch {
+        settingsRepo.setThemeMode(mode)
+    }
+
     fun block(sender: String) = viewModelScope.launch { blockRepo.block(sender) }
     fun unblock(sender: String) = viewModelScope.launch { blockRepo.unblock(sender) }
 }

@@ -5,10 +5,16 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ni6hant.smsforwarder.data.db.SettingsEntity
 import com.ni6hant.smsforwarder.ui.MessagesViewModel
 import com.ni6hant.smsforwarder.ui.SettingsViewModel
 import com.ni6hant.smsforwarder.ui.SmsForwarderApp
@@ -20,9 +26,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         requestDefaultSmsRoleIfNeeded()
         setContent {
-            MaterialTheme {
-                val settingsVm: SettingsViewModel = viewModel()
-                val messagesVm: MessagesViewModel = viewModel()
+            val settingsVm: SettingsViewModel = viewModel()
+            val messagesVm: MessagesViewModel = viewModel()
+            val settings by settingsVm.settings.collectAsState()
+            val darkTheme = when (settings.themeMode) {
+                SettingsEntity.THEME_LIGHT -> false
+                SettingsEntity.THEME_DARK -> true
+                else -> isSystemInDarkTheme()
+            }
+            MaterialTheme(colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()) {
                 SmsForwarderApp(settingsVm, messagesVm)
             }
         }

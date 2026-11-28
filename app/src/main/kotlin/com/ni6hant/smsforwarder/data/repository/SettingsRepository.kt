@@ -19,4 +19,9 @@ class SettingsRepository(private val db: AppDatabase) {
         val cur = get()
         db.settingsDao().upsert(cur.copy(forwardingEnabled = enabled))
     }
+
+    suspend fun setThemeMode(mode: String) {
+        val cur = get()
+        db.settingsDao().upsert(cur.copy(themeMode = mode))
+    }
 }

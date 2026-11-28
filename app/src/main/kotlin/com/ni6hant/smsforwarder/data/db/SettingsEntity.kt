@@ -8,5 +8,12 @@ data class SettingsEntity(
     @PrimaryKey val id: Int = 0,
     val destination: String? = null,
     val forwardingEnabled: Boolean = false,
-    val destinationConfirmed: Boolean = false
-)
+    val destinationConfirmed: Boolean = false,
+    val themeMode: String = "system"
+) {
+    companion object {
+        const val THEME_SYSTEM = "system"
+        const val THEME_LIGHT = "light"
+        const val THEME_DARK = "dark"
+    }
+}
