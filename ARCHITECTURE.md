@@ -65,6 +65,13 @@ Incoming SMS is processed locally. Eligible messages may be sent by carrier SMS 
 - Offer immediate disable and destination change confirmation.
 - Restrict exported components and validate inbound intents.
 
+## Current implementation notes
+- UI tabs: **Forward** (inbox grouped by sender) and **Don't Forward** (blocked grouped by sender).
+- Existing SMS can be imported (never forwarded) with a confirmation toast.
+- Dual-SIM identification uses subscription ID and, when permitted, SubscriptionManager slot mapping.
+- Consent is persisted in Room and re-checked before any forwarding.
+- Theme: System/Light/Dark.
+
 ## Test design
 - Unit tests for decision rules: enabled/disabled, loop match/mismatch, block match/mismatch, normalization, multipart assembly, duplicate handling.
 - UI tests for onboarding, toggle, settings, Inbox and Blocked.

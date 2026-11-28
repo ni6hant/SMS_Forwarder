@@ -51,5 +51,8 @@ Use incremental phases. Build, test, inspect and commit each milestone before pr
 - Update README and implementation notes.
 - **Exit:** build and verification report, complete acceptance-criteria matrix, local Git history.
 
+## Status
+All phases 0-7 implemented and verified to the extent possible on the connected device. See README for verification summary.
+
 ## Checkpointing
 Commit logically at each completed phase. Never commit secrets, user data, unrelated changes, binaries/caches, or private configuration. Preserve existing Git history and uncommitted changes. No remote repository; no push or external upload. See the mandatory Git section in `AGENT_PROMPT.md`.
