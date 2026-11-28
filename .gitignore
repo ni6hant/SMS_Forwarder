@@ -16,8 +16,29 @@ local.properties
 .DS_Store
 Thumbs.db
 
-# APKs/binaries (keep source; artifacts handled separately)
+# Binaries / artifacts
 *.apk
 *.aab
+*.apks
+*.dex
+
+# Signing material / secrets
 *.keystore
 *.jks
+*.p12
+*.pfx
+*.key
+*.pem
+*.crt
+*.cer
+*.der
+*.store
+keystore.properties
+*.env
+*.env.*
+secrets.*
+*.secret
+
+# Logs / temp
+*.log
+*.tmp
