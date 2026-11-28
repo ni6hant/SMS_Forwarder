@@ -1,6 +1,7 @@
 package com.ni6hant.smsforwarder.ui
 
 import androidx.compose.foundation.layout.*
+import android.widget.Toast
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -17,7 +18,14 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
     val settings by settingsVm.settings.collectAsState()
     val blocked by settingsVm.blocked.collectAsState()
     val saveStatus by settingsVm.saveStatus.collectAsState()
+    val importResult by messagesVm.importResult.collectAsState()
     val ctx = LocalContext.current
+    LaunchedEffect(importResult) {
+        importResult?.let { count ->
+            Toast.makeText(ctx, "Imported $count messages", Toast.LENGTH_SHORT).show()
+            messagesVm.clearImportResult()
+        }
+    }
     val roleGranted = remember { (ctx.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_SMS) == true) }
     var destInput by remember(settings.destination) { mutableStateOf(settings.destination ?: "") }
     var confirmChecked by remember { mutableStateOf(false) }

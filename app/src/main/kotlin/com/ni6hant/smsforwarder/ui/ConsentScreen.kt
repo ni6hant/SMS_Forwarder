@@ -13,7 +13,9 @@ fun ConsentScreen(
 ) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().padding(24.dp),
+            Modifier
+                .fillMaxSize()
+                .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text("SMS Forwarding Consent", style = MaterialTheme.typography.headlineSmall)
@@ -27,7 +29,6 @@ fun ConsentScreen(
                     "configure a destination. You can view or revoke this consent at any time in Settings, " +
                     "which immediately stops forwarding."
             )
-            Spacer(Modifier.weight(1f))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = onAccept) { Text("I Agree") }
                 OutlinedButton(onClick = onDecline) { Text("Decline & Exit") }

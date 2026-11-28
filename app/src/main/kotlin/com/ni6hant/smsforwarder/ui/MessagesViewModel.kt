@@ -7,8 +7,10 @@ import com.ni6hant.smsforwarder.data.db.DatabaseProvider
 import com.ni6hant.smsforwarder.data.db.Message
 import com.ni6hant.smsforwarder.data.repository.MessageRepository
 import com.ni6hant.smsforwarder.telephony.SmsImporter
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -25,7 +27,15 @@ class MessagesViewModel(app: Application) : AndroidViewModel(app) {
     fun delete(message: Message) = viewModelScope.launch { repo.delete(message) }
     fun clearBlocked() = viewModelScope.launch { repo.deleteAllBlocked() }
 
+    private val _importResult = MutableStateFlow<Int?>(null)
+    val importResult: StateFlow<Int?> = _importResult.asStateFlow()
+
     fun importExisting(context: android.content.Context) = viewModelScope.launch {
-        SmsImporter.importExisting(context)
+        val count = SmsImporter.importExisting(context)
+        _importResult.value = count
+    }
+
+    fun clearImportResult() {
+        _importResult.value = null
     }
 }
