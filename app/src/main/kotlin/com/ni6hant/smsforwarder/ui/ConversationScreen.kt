@@ -6,8 +6,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.ni6hant.smsforwarder.data.db.Message
+import com.ni6hant.smsforwarder.telephony.SimLabel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -16,6 +18,7 @@ import java.util.Locale
 fun ConversationScreen(messagesVm: MessagesViewModel, sender: String) {
     val all by messagesVm.inbox.collectAsState()
     val blocked by messagesVm.blocked.collectAsState()
+    val ctx = LocalContext.current
     val msgs = (all + blocked).filter { it.sender == sender }.sortedBy { it.receivedAt }
     Column(Modifier.fillMaxSize()) {
         Text("Conversation with $sender", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(12.dp))
@@ -24,7 +27,7 @@ fun ConversationScreen(messagesVm: MessagesViewModel, sender: String) {
                 Card(Modifier.fillMaxWidth().padding(8.dp)) {
                     Column(Modifier.padding(12.dp)) {
                         Text(m.body)
-                        Text(formatTime(m.receivedAt), style = MaterialTheme.typography.bodySmall)
+                        Text("${SimLabel.label(ctx, m.subscriptionId)} • ${formatTime(m.receivedAt)}", style = MaterialTheme.typography.bodySmall)
                         Text("Status: ${m.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
                     }
                 }

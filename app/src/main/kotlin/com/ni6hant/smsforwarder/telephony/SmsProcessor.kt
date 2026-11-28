@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 object SmsProcessor {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    fun process(context: Context, sender: String, body: String, receivedAt: Long = System.currentTimeMillis()) {
+    fun process(context: Context, sender: String, body: String, receivedAt: Long = System.currentTimeMillis(), subscriptionId: Int = -1) {
         scope.launch {
             val db = DatabaseProvider.get(context)
             val msgRepo = MessageRepository(db)
@@ -45,7 +45,8 @@ object SmsProcessor {
                     receivedAt = receivedAt,
                     folder = decision.folder,
                     forwardingStatus = decision.forwardingStatus,
-                    failureReason = decision.reason
+                    failureReason = decision.reason,
+                    subscriptionId = subscriptionId
                 )
             )
 

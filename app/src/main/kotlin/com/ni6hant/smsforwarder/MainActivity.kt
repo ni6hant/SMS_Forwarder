@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
+import android.Manifest
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -22,6 +23,7 @@ import com.ni6hant.smsforwarder.ui.SmsForwarderApp
 
 class MainActivity : ComponentActivity() {
     private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+    private val phoneStateLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,7 +43,10 @@ class MainActivity : ComponentActivity() {
                         onDecline = { finish() }
                     )
                 } else {
-                    LaunchedEffect(Unit) { requestDefaultSmsRoleIfNeeded() }
+                    LaunchedEffect(Unit) {
+                        requestDefaultSmsRoleIfNeeded()
+                        requestPhoneStateIfNeeded()
+                    }
                     SmsForwarderApp(settingsVm, messagesVm)
                 }
             }
@@ -54,5 +59,10 @@ class MainActivity : ComponentActivity() {
         if (rm.isRoleHeld(RoleManager.ROLE_SMS)) return
         val intent = rm.createRequestRoleIntent(RoleManager.ROLE_SMS)
         roleLauncher.launch(intent)
+    }
+
+    private fun requestPhoneStateIfNeeded() {
+        if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        phoneStateLauncher.launch(Manifest.permission.READ_PHONE_STATE)
     }
 }

@@ -16,17 +16,19 @@ object SmsImporter {
         try {
             val cursor = context.contentResolver.query(
                 Telephony.Sms.Inbox.CONTENT_URI,
-                arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
+                arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE, Telephony.Sms.SUBSCRIPTION_ID),
                 null, null, "${Telephony.Sms.DATE} ASC"
             )
             cursor?.use {
                 val addrIdx = it.getColumnIndexOrThrow(Telephony.Sms.ADDRESS)
                 val bodyIdx = it.getColumnIndexOrThrow(Telephony.Sms.BODY)
                 val dateIdx = it.getColumnIndexOrThrow(Telephony.Sms.DATE)
+                val subIdx = it.getColumnIndex(Telephony.Sms.SUBSCRIPTION_ID)
                 while (it.moveToNext()) {
                     val sender = it.getString(addrIdx) ?: continue
                     val body = it.getString(bodyIdx) ?: ""
                     val date = it.getLong(dateIdx)
+                    val subId = if (subIdx >= 0) it.getInt(subIdx) else -1
                     val existing = db.messageDao().getBySender(sender)
                     val isDup = existing.any { m -> m.body == body && m.receivedAt == date }
                     if (isDup) continue
@@ -37,7 +39,8 @@ object SmsImporter {
                             receivedAt = date,
                             folder = Message.FOLDER_INBOX,
                             forwardingStatus = Message.STATUS_IMPORTED,
-                            failureReason = "not_forwarded_imported"
+                            failureReason = "not_forwarded_imported",
+                            subscriptionId = subId
                         )
                     )
                     imported++

@@ -18,6 +18,7 @@ class SmsReceiver : BroadcastReceiver() {
         for (m in messages) {
             body.append(m.messageBody ?: "")
         }
-        SmsProcessor.process(context, sender, body.toString())
+        val subscriptionId = intent.getIntExtra("subscription", intent.getIntExtra("slot", -1))
+        SmsProcessor.process(context, sender, body.toString(), subscriptionId = subscriptionId)
     }
 }

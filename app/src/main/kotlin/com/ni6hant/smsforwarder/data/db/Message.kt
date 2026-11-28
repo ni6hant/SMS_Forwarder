@@ -15,7 +15,8 @@ data class Message(
     val receivedAt: Long,
     val folder: String,
     val forwardingStatus: String,
-    val failureReason: String? = null
+    val failureReason: String? = null,
+    val subscriptionId: Int = -1
 ) {
     companion object {
         const val FOLDER_INBOX = "INBOX"
