@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.ni6hant.smsforwarder.data.db.Message
+import com.ni6hant.smsforwarder.telephony.ContactNameResolver
 import com.ni6hant.smsforwarder.telephony.SimLabel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -84,9 +85,10 @@ fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, on
                             Spacer(Modifier.width(8.dp))
                         }
                         Column(Modifier.weight(1f)) {
+                            val displayName = ContactNameResolver.nameFor(ctx, sender) ?: sender
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(sender, style = MaterialTheme.typography.labelLarge)
+                                    Text(displayName, style = MaterialTheme.typography.labelLarge)
                                     if (latest.forwardingStatus == Message.STATUS_SENT) {
                                         Text(" >>", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                                     }

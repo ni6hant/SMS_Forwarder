@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.ni6hant.smsforwarder.data.db.Message
+import com.ni6hant.smsforwarder.telephony.ContactNameResolver
 import com.ni6hant.smsforwarder.telephony.SimLabel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -20,9 +21,10 @@ fun ConversationScreen(messagesVm: MessagesViewModel, sender: String) {
     val all by messagesVm.inbox.collectAsState()
     val blocked by messagesVm.blocked.collectAsState()
     val ctx = LocalContext.current
+    val displayName = ContactNameResolver.nameFor(ctx, sender) ?: sender
     val msgs = (all + blocked).filter { it.sender == sender }.sortedBy { it.receivedAt }
     Column(Modifier.fillMaxSize()) {
-        Text("Conversation with $sender", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(12.dp))
+        Text("Conversation with $displayName", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(12.dp))
         LazyColumn(Modifier.weight(1f)) {
             items(msgs, key = { it.id }) { m ->
                 Card(Modifier.fillMaxWidth().padding(8.dp)) {

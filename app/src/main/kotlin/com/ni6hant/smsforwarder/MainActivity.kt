@@ -28,6 +28,7 @@ import kotlinx.coroutines.delay
 class MainActivity : ComponentActivity() {
     private val roleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
     private val phoneStateLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val contactsLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,6 +61,7 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(Unit) {
                         requestDefaultSmsRoleIfNeeded()
                         requestPhoneStateIfNeeded()
+                        requestContactsIfNeeded()
                     }
                     SmsForwarderApp(settingsVm, messagesVm)
                 }
@@ -78,5 +80,10 @@ class MainActivity : ComponentActivity() {
     private fun requestPhoneStateIfNeeded() {
         if (checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
         phoneStateLauncher.launch(android.Manifest.permission.READ_PHONE_STATE)
+    }
+
+    private fun requestContactsIfNeeded() {
+        if (checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        contactsLauncher.launch(android.Manifest.permission.READ_CONTACTS)
     }
 }

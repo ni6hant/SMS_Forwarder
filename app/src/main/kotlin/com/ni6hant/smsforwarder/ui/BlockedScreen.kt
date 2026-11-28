@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.ni6hant.smsforwarder.data.db.Message
+import com.ni6hant.smsforwarder.telephony.ContactNameResolver
 import com.ni6hant.smsforwarder.telephony.SimLabel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -74,7 +75,7 @@ fun BlockedScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, 
                         }
                         Column(Modifier.weight(1f)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(sender, style = MaterialTheme.typography.labelLarge)
+                                Text(ContactNameResolver.nameFor(ctx, sender) ?: sender, style = MaterialTheme.typography.labelLarge)
                                 Text("${SimLabel.label(ctx, latest.subscriptionId)} • ${formatTime(latest.receivedAt)}", style = MaterialTheme.typography.bodySmall)
                             }
                             Text(latest.body, maxLines = 2)
