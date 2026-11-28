@@ -31,6 +31,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     fun setDestination(dest: String, confirmed: Boolean) = viewModelScope.launch {
         settingsRepo.setDestination(dest.trim(), confirmed)
         _saveStatus.value = "Destination saved"
+        kotlinx.coroutines.delay(10_000)
+        _saveStatus.value = null
     }
 
     fun setForwarding(enabled: Boolean) = viewModelScope.launch {
