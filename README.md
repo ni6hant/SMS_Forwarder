@@ -49,12 +49,23 @@ Google Play restricts SMS permissions and generally requires the app to be the d
 - SMS only; MMS is not included in the first version (MMS receiver present only to satisfy default SMS role).
 - Destination number is configured by the user in the app.
 
+## Download
+[![Download from GitHub](app/assets/github.png)](https://github.com/ni6hant/SMS_Forwarder/releases/latest)
+[![Get it on Google Play](app/assets/play.png)](https://play.google.com/store/apps/details?id=com.ni6hant.smsforwarder)
+
 ## Build and run
 - SDK: Android SDK at `C:\\Android`, JDK 21, Gradle 8.11.1, AGP 8.10.1.
 - Build debug: `gradlew assembleDebug`
 - Install: `adb install -r app/build/outputs/apk/debug/app-debug.apk`
 - The app requests the default SMS role on first launch. Grant it to enable receiving.
 - Runtime permissions for SMS are granted through the default-handler role.
+
+## Current state
+- Theme toggle: System / Light / Dark.
+- Bottom navigation highlights the active tab.
+- Destination save shows a confirmation that auto-hides after 10 seconds.
+- Launcher icon uses the provided `icon.png`.
+- Release artifact: `app/build/outputs/apk/release/app-release-unsigned.apk` (unsigned; sign before Play upload).
 
 ## Verification summary
 - Unit tests: `PhoneNormalizerTest`, `MessagePolicyTest` pass (8 tests).
