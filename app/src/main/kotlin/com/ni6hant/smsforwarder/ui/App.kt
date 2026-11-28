@@ -4,34 +4,40 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 
 @Composable
 fun SmsForwarderApp(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel) {
     val nav = rememberNavController()
+    val backStackEntry by nav.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
     Scaffold(
         bottomBar = {
             NavigationBar {
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { nav.navigate("inbox") },
-                    label = { Text("Inbox") },
-                    icon = {}
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { nav.navigate("blocked") },
-                    label = { Text("Blocked") },
-                    icon = {}
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { nav.navigate("settings") },
-                    label = { Text("Settings") },
-                    icon = {}
-                )
+                val items = listOf("inbox" to "Inbox", "blocked" to "Blocked", "settings" to "Settings")
+                items.forEach { (route, label) ->
+                    NavigationBarItem(
+                        selected = currentRoute == route,
+                        onClick = {
+                            nav.navigate(route) {
+                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        label = { Text(label) },
+                        icon = {},
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                            indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                        )
+                    )
+                }
             }
         }
     ) { pad ->
