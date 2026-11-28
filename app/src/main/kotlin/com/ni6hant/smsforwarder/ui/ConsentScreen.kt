@@ -29,6 +29,10 @@ fun ConsentScreen(
                     "configure a destination. You can view or revoke this consent at any time in Settings, " +
                     "which immediately stops forwarding."
             )
+            Text(
+                "Permissions: SMS access is needed to read and forward messages; phone state access " +
+                    "identifies which SIM received a message; contacts access shows saved names instead of numbers."
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Button(onClick = onAccept) { Text("I Agree") }
                 OutlinedButton(onClick = onDecline) { Text("Decline & Exit") }
