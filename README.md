@@ -1,4 +1,4 @@
-# SMS Forwarder — Project Documentation
+# SMS Forwarder Open Source — Project Documentation
 
 ## Overview
 A basic Android SMS application whose principal feature, when explicitly enabled by the device owner, automatically forwards incoming SMS messages to a configured destination number. Messages originating from that destination are excluded to prevent forwarding loops. The app also provides per-sender blocking and a separate **Blocked** message bin.

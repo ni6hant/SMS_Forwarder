@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SMS Forwarder"
+rootProject.name = "SMS Forwarder Open Source"
 include(":app")

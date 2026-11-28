@@ -22,7 +22,7 @@ fun SettingsScreen(settingsVm: SettingsViewModel) {
     var confirmChecked by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("SMS Forwarder", style = MaterialTheme.typography.headlineSmall)
+        Text("SMS Forwarder Open Source", style = MaterialTheme.typography.headlineSmall)
         Text("Disclosure: This app can automatically forward incoming SMS to a destination you configure. SMS may contain sensitive information. Forwarding is OFF by default. Enable only after you understand and accept this.")
         Text("Default SMS role: ${if (roleGranted) "Granted" else "Not granted (receive/forward may be unavailable)"}")
         Text("Theme")
