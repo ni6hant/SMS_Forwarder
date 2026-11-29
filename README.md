@@ -1,7 +1,13 @@
+# ⚠️ CAUTION ⚠️
+**Even though this app works, attempting to forward large amounts of SMS over the carrier can mark your phone as spam and can get you into trouble later down the road. Use responsibly and at your own risk.**
+
 # SMS Forwarder Open Source — Project Documentation
 
 ## Overview
 A native Android SMS app whose principal feature, when explicitly enabled by the device owner, automatically forwards incoming SMS messages to a configured destination number. Messages originating from that destination are excluded to prevent forwarding loops. The app also provides per-sender blocking, a separate **Don't Forward** message bin, SIM identification, and conversation grouping.
+
+## Final status
+This project is being closed. The app works reliably for personal phone numbers, but short-code OTPs (e.g. JioMart) are intercepted and stopped by carriers for security reasons. A better approach for those use cases is to copy SMS and send via an internet-based channel such as a Telegram bot, avoiding carrier restrictions and SMS costs.
 
 ## Features
 - **Forward** tab: inbox grouped by sender, latest message preview, conversation drill-down with timestamps.
@@ -13,6 +19,21 @@ A native Android SMS app whose principal feature, when explicitly enabled by the
 - First-launch consent gate; consent view/revoke in Settings.
 - Light/Dark/System theme toggle.
 - Visible forwarding status and immediate disable control.
+- Compose/send SMS and Sent tab.
+- Delete SMS and sync with phone store.
+
+## Challenges encountered
+- Carrier-level filtering: short-code OTP messages are intercepted by carriers even though the app marks them SENT.
+- Permission and default SMS role requirements on modern Android.
+- Dual-SIM subscription handling.
+- Ensuring no consent flash on reopen.
+- UI grouping and multi-select usability.
+
+## Changes made
+- Implemented consent gate, policy engine, Room persistence, SMS receive/forward adapters.
+- Added import, grouping, blocking/unblocking, delete, sync, theme toggle, SIM labels, contact names.
+- Added real send/delivery status via PendingIntent (later reverted to immediate SENT to match manual path).
+- Debug tooling for testing variants.
 
 ## Safety, privacy, and platform notes
 SMS may contain authentication codes, financial information, and private conversations. Forwarding must be clearly disclosed and enabled through an explicit user action; destination changes require confirmation; forwarding must be visible and easily disabled. Do not conceal the app or its operation. Avoid logs containing message bodies or phone numbers. Use only device-local storage and the stated destination; no third-party transmission.
@@ -24,7 +45,7 @@ Google Play restricts SMS permissions and generally requires the app to be the d
 - Build debug: `gradlew assembleDebug`
 - Install: `adb install -r app/build/outputs/apk/debug/app-debug.apk`
 - The app requests the default SMS role on first launch after consent. Grant it to enable receiving.
-- Runtime permissions for SMS are granted through the default-handler role; READ_PHONE_STATE is requested for dual-SIM slot mapping.
+- Runtime permissions for SMS are granted through the default-handler role; READ_PHONE_STATE and READ_CONTACTS requested after consent.
 
 ## Download
 [![Download from GitHub](app/assets/github.png)](https://github.com/ni6hant/SMS_Forwarder/releases/latest)
@@ -35,17 +56,8 @@ Google Play restricts SMS permissions and generally requires the app to be the d
 - Device (Xiaomi M2101K6P, Android 16/API 36): default SMS role granted; simulated incoming SMS persisted; forwarding disabled/enabled, loop exclusion, blocked bin, import, grouping, SIM label verified.
 - Release artifact: `app/build/outputs/apk/release/app-release.apk` (signed) and `app/build/outputs/bundle/release/app-release.aab`.
 
-## Issues fixed during development
-- Consent screen no longer flashes on reopen (delayed until settings load).
-- Blocked status now displays as "NOT FORWARDED".
-- Non-contact/dual-SIM forwarding fixed by using receiving subscription for sending.
-- Delete SMS and sync with phone store added.
-- Contact names shown when permission granted.
-- Consent screen themed correctly (Surface).
-- Inbox/Blocked grouping and multi-select blocking/unblocking.
-- Timestamps include year.
-
 ## Known limitations
 - Physical SMS receive tests without carrier/another device were not possible; verified via in-app debug simulation and SQLite inspection.
 - Emulator unavailable (no hardware acceleration).
 - SMS delivery status reflects submission to SmsManager, not recipient read/delivery confirmation.
+- Short-code OTPs may be blocked by carriers.
