@@ -29,7 +29,6 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
         }
     }
     var destInput by remember(settings.destination) { mutableStateOf(settings.destination ?: "") }
-    var confirmChecked by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("SMS Forwarder Open Source", style = MaterialTheme.typography.headlineSmall)
@@ -48,13 +47,9 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
             label = { Text("Destination number") },
             modifier = Modifier.fillMaxWidth()
         )
-        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Checkbox(checked = confirmChecked, onCheckedChange = { confirmChecked = it })
-            Text("I confirm this destination and understand forwarding behavior")
-        }
         Button(
-            onClick = { settingsVm.setDestination(destInput, confirmChecked) },
-            enabled = destInput.isNotBlank() && confirmChecked
+            onClick = { settingsVm.setDestination(destInput, true) },
+            enabled = destInput.isNotBlank()
         ) { Text("Save destination") }
         saveStatus?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
