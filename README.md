@@ -1,5 +1,5 @@
 # ⚠️ CAUTION ⚠️
-**Even though this app works, attempting to forward large amounts of SMS over the carrier can mark your phone as spam and can get you into trouble later down the road. Use responsibly and at your own risk.**
+**Even though this app works on personal number(DOESN'T WORK ON SHORT CODE SMS), attempting to forward large amounts of SMS over the carrier can mark your phone as spam and can get you into trouble later down the road. Use responsibly and at your own risk.**
 
 # SMS Forwarder Open Source — Project Documentation
 
