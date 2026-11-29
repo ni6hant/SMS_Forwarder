@@ -28,16 +28,13 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
             messagesVm.clearImportResult()
         }
     }
-    val roleGranted = remember { (ctx.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_SMS) == true) }
     var destInput by remember(settings.destination) { mutableStateOf(settings.destination ?: "") }
     var confirmChecked by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("SMS Forwarder Open Source", style = MaterialTheme.typography.headlineSmall)
-        Text("Disclosure: This app can automatically forward incoming SMS to a destination you configure. SMS may contain sensitive information. Forwarding is OFF by default. Enable only after you understand and accept this.")
-        Text("Default SMS role: ${if (roleGranted) "Granted" else "Not granted (receive/forward may be unavailable)"}")
-        Text("Theme")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Theme:")
             listOf("system" to "System", "light" to "Light", "dark" to "Dark").forEach { (mode, label) ->
                 Button(
                     onClick = { settingsVm.setThemeMode(mode) },
@@ -63,7 +60,7 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text("Forwarding: ${if (settings.forwardingEnabled) "ON" else "OFF"}")
             Spacer(Modifier.width(12.dp))
-            Button(onClick = { settingsVm.setForwarding(!settings.forwardingEnabled) }, enabled = settings.destinationConfirmed && roleGranted) {
+            Button(onClick = { settingsVm.setForwarding(!settings.forwardingEnabled) }, enabled = settings.destinationConfirmed) {
                 Text(if (settings?.forwardingEnabled == true) "Disable" else "Enable")
             }
         }
