@@ -10,15 +10,23 @@ class SmsReceiver : BroadcastReceiver() {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION &&
             intent.action != Telephony.Sms.Intents.SMS_DELIVER_ACTION
         ) return
-        val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
-        if (messages.isEmpty()) return
-
-        val sender = messages.firstOrNull()?.originatingAddress ?: return
+        val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
+        android.util.Log.d("SmsReceiver", "action=${intent.action} msgCount=${messages?.size ?: 0}")
+        val sender = messages?.firstOrNull()?.originatingAddress
+            ?: intent.getStringExtra("sender")
+            ?: intent.getStringExtra("address")
+            ?: "Unknown"
         val body = StringBuilder()
-        for (m in messages) {
-            body.append(m.messageBody ?: "")
+        if (messages != null && messages.isNotEmpty()) {
+            for (m in messages) {
+                body.append(m.messageBody ?: "")
+            }
+        } else {
+            body.append(intent.getStringExtra("body") ?: "")
         }
+        if (body.isEmpty() && messages.isNullOrEmpty()) return
         val subscriptionId = intent.getIntExtra("subscription", intent.getIntExtra("slot", -1))
+        android.util.Log.d("SmsReceiver", "sender=$sender subId=$subscriptionId")
         SmsProcessor.process(context, sender, body.toString(), subscriptionId = subscriptionId)
     }
 }
