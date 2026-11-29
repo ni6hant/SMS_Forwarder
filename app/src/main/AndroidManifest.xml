@@ -77,6 +77,15 @@
             </intent-filter>
         </service>
 
+        <receiver
+            android:name=".telephony.SmsSendStatusReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="SMS_SENT_RESULT" />
+                <action android:name="SMS_DELIVERED_RESULT" />
+            </intent-filter>
+        </receiver>
+
         <!-- Default SMS app provider (minimal, required for role) -->
         <provider
             android:name="androidx.core.content.FileProvider"

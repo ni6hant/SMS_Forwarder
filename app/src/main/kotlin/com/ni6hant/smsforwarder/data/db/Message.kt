@@ -26,6 +26,7 @@ data class Message(
         const val STATUS_QUEUED = "QUEUED"
         const val STATUS_SENT = "SENT"
         const val STATUS_FAILED = "FAILED"
+        const val STATUS_DELIVERED = "DELIVERED"
         const val STATUS_LOOP_EXCLUDED = "LOOP_EXCLUDED"
         const val STATUS_BLOCKED = "BLOCKED"
         const val STATUS_DISABLED = "DISABLED"
