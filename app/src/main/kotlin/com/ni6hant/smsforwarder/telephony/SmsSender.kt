@@ -7,12 +7,8 @@ import android.telephony.SmsManager
 object SmsSender {
     fun send(context: Context, destination: String, body: String, subscriptionId: Int = -1, onResult: (Boolean, String?) -> Unit) {
         try {
-            val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                context.getSystemService(SmsManager::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                SmsManager.getDefault()
-            } ?: run {
+            @Suppress("DEPRECATION")
+            val smsManager = SmsManager.getDefault() ?: run {
                 onResult(false, "no_sms_manager")
                 return
             }
