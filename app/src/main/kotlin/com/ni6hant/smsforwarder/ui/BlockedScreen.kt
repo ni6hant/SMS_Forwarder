@@ -79,7 +79,7 @@ fun BlockedScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, 
                                 Text("${SimLabel.label(ctx, latest.subscriptionId)} • ${formatTime(latest.receivedAt)}", style = MaterialTheme.typography.bodySmall)
                             }
                             Text(latest.body, maxLines = 2)
-                            Text("Status: ${latest.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
+                            Text("Status: ${if (latest.forwardingStatus == Message.STATUS_BLOCKED) "NOT FORWARDED" else latest.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -89,4 +89,4 @@ fun BlockedScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, 
 }
 
 private fun formatTime(ts: Long): String =
-    SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(Date(ts))
+    SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(ts))

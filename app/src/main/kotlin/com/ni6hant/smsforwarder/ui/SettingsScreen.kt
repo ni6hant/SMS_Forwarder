@@ -1,6 +1,8 @@
 package com.ni6hant.smsforwarder.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.widget.Toast
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -30,7 +32,7 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
     var destInput by remember(settings.destination) { mutableStateOf(settings.destination ?: "") }
     var confirmChecked by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("SMS Forwarder Open Source", style = MaterialTheme.typography.headlineSmall)
         Text("Disclosure: This app can automatically forward incoming SMS to a destination you configure. SMS may contain sensitive information. Forwarding is OFF by default. Enable only after you understand and accept this.")
         Text("Default SMS role: ${if (roleGranted) "Granted" else "Not granted (receive/forward may be unavailable)"}")
@@ -81,8 +83,8 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
         }
         if (BuildConfig.DEBUG) {
             val ctx = LocalContext.current
-            Button(onClick = { SmsProcessor.process(ctx, "5550100", "Test message ${System.currentTimeMillis()}") }) {
-                Text("Simulate incoming SMS (debug)")
+            Button(onClick = { SmsProcessor.process(ctx, "CP-blnkit-S", "Your OTP is 1234") }) {
+                Text("Simulate short-code SMS (debug)")
             }
         }
     }

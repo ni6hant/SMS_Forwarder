@@ -96,7 +96,7 @@ fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, on
                                 Text("${SimLabel.label(ctx, latest.subscriptionId)} • ${formatTime(latest.receivedAt)}", style = MaterialTheme.typography.bodySmall)
                             }
                             Text(latest.body, maxLines = 2)
-                            Text("Status: ${latest.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
+                            Text("Status: ${if (latest.forwardingStatus == Message.STATUS_BLOCKED) "NOT FORWARDED" else latest.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

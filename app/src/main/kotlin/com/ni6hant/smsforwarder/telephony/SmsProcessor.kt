@@ -82,6 +82,7 @@ object SmsProcessor {
                     context = context,
                     destination = dest,
                     body = "From $sender: $body",
+                    subscriptionId = subscriptionId,
                     onResult = { success, reason ->
                         scope.launch {
                             msgRepo.updateStatus(

@@ -5,9 +5,11 @@ import android.os.Build
 import android.telephony.SmsManager
 
 object SmsSender {
-    fun send(context: Context, destination: String, body: String, onResult: (Boolean, String?) -> Unit) {
+    fun send(context: Context, destination: String, body: String, subscriptionId: Int = -1, onResult: (Boolean, String?) -> Unit) {
         try {
-            val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val smsManager = if (subscriptionId > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                SmsManager.getSmsManagerForSubscriptionId(subscriptionId)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 context.getSystemService(SmsManager::class.java)
             } else {
                 @Suppress("DEPRECATION")
