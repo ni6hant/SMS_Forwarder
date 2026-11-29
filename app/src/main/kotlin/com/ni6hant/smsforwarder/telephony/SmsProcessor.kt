@@ -78,6 +78,7 @@ object SmsProcessor {
 
             if (decision.forward) {
                 val dest = settings.destination ?: return@launch
+                android.util.Log.d("SmsProcessor", "forwarding sender=$sender subId=$subscriptionId dest=$dest bodyLen=${body.length}")
                 SmsSender.send(
                     context = context,
                     destination = dest,

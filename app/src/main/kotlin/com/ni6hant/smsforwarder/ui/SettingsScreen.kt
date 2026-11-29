@@ -75,8 +75,11 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
         }
         if (BuildConfig.DEBUG) {
             val ctx = LocalContext.current
-            Button(onClick = { SmsProcessor.process(ctx, "CP-blnkit-S", "Your OTP is 1234") }) {
-                Text("Simulate short-code SMS (debug)")
+            Button(onClick = { SmsProcessor.process(ctx, "CP-blnkit-S", "Your OTP is 1234", subscriptionId = 1) }) {
+                Text("Simulate short-code (subId 1)")
+            }
+            Button(onClick = { SmsProcessor.process(ctx, "CP-blnkit-S", "Your OTP is 1234", subscriptionId = 2) }) {
+                Text("Simulate short-code (subId 2)")
             }
             if (BuildConfig.DEBUG) {
                 Button(onClick = {
