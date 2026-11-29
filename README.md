@@ -35,6 +35,16 @@ Google Play restricts SMS permissions and generally requires the app to be the d
 - Device (Xiaomi M2101K6P, Android 16/API 36): default SMS role granted; simulated incoming SMS persisted; forwarding disabled/enabled, loop exclusion, blocked bin, import, grouping, SIM label verified.
 - Release artifact: `app/build/outputs/apk/release/app-release.apk` (signed) and `app/build/outputs/bundle/release/app-release.aab`.
 
+## Issues fixed during development
+- Consent screen no longer flashes on reopen (delayed until settings load).
+- Blocked status now displays as "NOT FORWARDED".
+- Non-contact/dual-SIM forwarding fixed by using receiving subscription for sending.
+- Delete SMS and sync with phone store added.
+- Contact names shown when permission granted.
+- Consent screen themed correctly (Surface).
+- Inbox/Blocked grouping and multi-select blocking/unblocking.
+- Timestamps include year.
+
 ## Known limitations
 - Physical SMS receive tests without carrier/another device were not possible; verified via in-app debug simulation and SQLite inspection.
 - Emulator unavailable (no hardware acceleration).
