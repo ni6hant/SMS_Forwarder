@@ -1,7 +1,6 @@
 package com.ni6hant.smsforwarder.ui
 
 import android.net.Uri
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -22,7 +21,7 @@ fun SmsForwarderApp(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel
     Scaffold(
         bottomBar = {
             NavigationBar {
-                val items = listOf("inbox" to "Forward", "blocked" to "Don't Forward", "settings" to "Settings")
+                val items = listOf("inbox" to "Forward", "sent" to "Sent", "blocked" to "Don't Forward", "settings" to "Settings")
                 items.forEach { (route, label) ->
                     NavigationBarItem(
                         selected = currentRoute == route || currentRoute?.startsWith("conversation") == true && route == "inbox",
@@ -46,9 +45,11 @@ fun SmsForwarderApp(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel
         }
     ) { pad ->
         NavHost(navController = nav, startDestination = "inbox", modifier = Modifier.padding(pad)) {
-            composable("inbox") { InboxScreen(messagesVm, settingsVm) { sender -> nav.navigate("conversation/${Uri.encode(sender)}") } }
+            composable("inbox") { InboxScreen(messagesVm, settingsVm, { sender -> nav.navigate("conversation/${Uri.encode(sender)}") }, { nav.navigate("compose") }) }
+            composable("sent") { SentScreen(messagesVm) }
             composable("blocked") { BlockedScreen(messagesVm, settingsVm) { sender -> nav.navigate("conversation/${Uri.encode(sender)}") } }
             composable("settings") { SettingsScreen(settingsVm, messagesVm) }
+            composable("compose") { ComposeScreen(messagesVm) { nav.popBackStack() } }
             composable(
                 "conversation/{sender}",
                 arguments = listOf(navArgument("sender") { type = NavType.StringType })

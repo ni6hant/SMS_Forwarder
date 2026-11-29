@@ -24,6 +24,9 @@ class MessagesViewModel(app: Application) : AndroidViewModel(app) {
     val blocked: StateFlow<List<Message>> = repo.observeBlocked()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val sent: StateFlow<List<Message>> = repo.observeSent()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     fun delete(message: Message) = viewModelScope.launch { repo.delete(message) }
 
     fun deleteEverywhere(context: android.content.Context, message: Message) = viewModelScope.launch {

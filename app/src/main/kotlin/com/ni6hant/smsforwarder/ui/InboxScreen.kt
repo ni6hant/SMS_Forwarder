@@ -18,7 +18,7 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, onOpenConversation: (String) -> Unit) {
+fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, onOpenConversation: (String) -> Unit, onCompose: () -> Unit = {}) {
     val messages by messagesVm.inbox.collectAsState()
     val settings by settingsVm.settings.collectAsState()
     val ctx = LocalContext.current
@@ -51,6 +51,7 @@ fun InboxScreen(messagesVm: MessagesViewModel, settingsVm: SettingsViewModel, on
                     TextButton(onClick = { selectionMode = false; selected.clear() }) { Text("Cancel") }
                 } else {
                     TextButton(onClick = { selectionMode = true }) { Text("Select") }
+                    TextButton(onClick = onCompose) { Text("Compose") }
                 }
             }
         }

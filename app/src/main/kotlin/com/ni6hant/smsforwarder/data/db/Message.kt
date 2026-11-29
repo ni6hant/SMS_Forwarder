@@ -21,6 +21,7 @@ data class Message(
     companion object {
         const val FOLDER_INBOX = "INBOX"
         const val FOLDER_BLOCKED = "BLOCKED"
+        const val FOLDER_SENT = "SENT"
         const val STATUS_NONE = "NONE"
         const val STATUS_QUEUED = "QUEUED"
         const val STATUS_SENT = "SENT"

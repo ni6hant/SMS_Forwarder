@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 class MessageRepository(private val db: AppDatabase) {
     fun observeInbox(): Flow<List<Message>> = db.messageDao().observeByFolder(Message.FOLDER_INBOX)
     fun observeBlocked(): Flow<List<Message>> = db.messageDao().observeByFolder(Message.FOLDER_BLOCKED)
+    fun observeSent(): Flow<List<Message>> = db.messageDao().observeByFolder(Message.FOLDER_SENT)
 
     suspend fun save(message: Message): Long = db.messageDao().insert(message)
 
