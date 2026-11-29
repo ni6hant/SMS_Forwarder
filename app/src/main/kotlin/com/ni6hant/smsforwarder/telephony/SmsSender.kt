@@ -16,6 +16,7 @@ object SmsSender {
                 onResult(false, "no_sms_manager")
                 return
             }
+            android.util.Log.d("SmsSender", "sending via subId=$subscriptionId to=$destination")
             val parts = smsManager.divideMessage(body)
             if (parts.size > 1) {
                 smsManager.sendMultipartTextMessage(destination, null, parts, null, null)
