@@ -88,6 +88,7 @@ object SmsProcessor {
                         scope.launch {
                             android.util.Log.d("SmsProcessor", "send onResult success=$success reason=$reason id=$id")
                             if (success) {
+                                msgRepo.updateStatus(id, Message.STATUS_SENT, null)
                                 settingsRepo.setLastForwardedSender(sender)
                             } else {
                                 msgRepo.updateStatus(id, Message.STATUS_FAILED, reason)

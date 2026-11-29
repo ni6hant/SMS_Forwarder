@@ -29,17 +29,11 @@ object SmsSender {
             val parts = sms.divideMessage(body)
             android.util.Log.d("SmsSender", "sending to=$destination parts=${parts.size} id=$messageId")
             if (parts.size > 1) {
-                sms.sendMultipartTextMessage(
-                    destination,
-                    null,
-                    parts,
-                    ArrayList(parts.map { sentPI }),
-                    ArrayList(parts.map { deliveredPI })
-                )
+                sms.sendMultipartTextMessage(destination, null, parts, null, null)
             } else {
-                sms.sendTextMessage(destination, null, body, sentPI, deliveredPI)
+                sms.sendTextMessage(destination, null, body, null, null)
             }
-            onResult(true, "queued")
+            onResult(true, "sent")
         } catch (e: Exception) {
             android.util.Log.e("SmsSender", "send failed", e)
             onResult(false, e.javaClass.simpleName)

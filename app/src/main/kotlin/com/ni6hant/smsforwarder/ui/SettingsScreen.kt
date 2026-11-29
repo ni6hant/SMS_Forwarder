@@ -14,6 +14,7 @@ import com.ni6hant.smsforwarder.BuildConfig
 import com.ni6hant.smsforwarder.data.db.SettingsEntity
 import com.ni6hant.smsforwarder.ui.MessagesViewModel
 import com.ni6hant.smsforwarder.telephony.SmsProcessor
+import com.ni6hant.smsforwarder.telephony.SmsSender
 
 @Composable
 fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel) {
@@ -77,6 +78,12 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
             val ctx = LocalContext.current
             Button(onClick = { SmsProcessor.process(ctx, "CP-blnkit-S", "Your OTP is 1234", subscriptionId = 1) }) {
                 Text("Simulate short-code (subId 1)")
+            }
+            Button(onClick = {
+                val dest = settings.destination ?: "+919651138892"
+                SmsSender.send(ctx, dest, "status test", 99999, { s, r -> android.util.Log.d("TestSend", "onResult success=$s reason=$r") })
+            }) {
+                Text("Test send status (debug)")
             }
             Button(onClick = { SmsProcessor.process(ctx, "CP-blnkit-S", "Your OTP is 1234", subscriptionId = 2) }) {
                 Text("Simulate short-code (subId 2)")
