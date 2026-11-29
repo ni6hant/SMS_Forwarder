@@ -25,6 +25,11 @@ class MessagesViewModel(app: Application) : AndroidViewModel(app) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun delete(message: Message) = viewModelScope.launch { repo.delete(message) }
+
+    fun deleteEverywhere(context: android.content.Context, message: Message) = viewModelScope.launch {
+        repo.deleteFromPhone(context, message)
+        repo.delete(message)
+    }
     fun clearBlocked() = viewModelScope.launch { repo.deleteAllBlocked() }
 
     private val _importResult = MutableStateFlow<Int?>(null)

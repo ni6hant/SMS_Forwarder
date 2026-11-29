@@ -16,6 +16,18 @@ class MessageRepository(private val db: AppDatabase) {
     }
 
     suspend fun delete(message: Message) = db.messageDao().delete(message)
+
+    suspend fun deleteFromPhone(context: android.content.Context, message: Message) {
+        try {
+            context.contentResolver.delete(
+                android.provider.Telephony.Sms.CONTENT_URI,
+                "${android.provider.Telephony.Sms.ADDRESS}=? AND ${android.provider.Telephony.Sms.DATE}=? AND ${android.provider.Telephony.Sms.BODY}=?",
+                arrayOf(message.sender, message.receivedAt.toString(), message.body)
+            )
+        } catch (e: Exception) {
+            // Ignore; provider may not allow deletion.
+        }
+    }
     suspend fun deleteAllBlocked() = db.messageDao().deleteAllInFolder(Message.FOLDER_BLOCKED)
 
     suspend fun moveSenderToBlocked(sender: String) {

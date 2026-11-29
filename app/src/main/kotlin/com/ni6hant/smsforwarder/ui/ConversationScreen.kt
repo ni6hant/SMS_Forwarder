@@ -37,6 +37,7 @@ fun ConversationScreen(messagesVm: MessagesViewModel, sender: String) {
                         }
                         Text("${SimLabel.label(ctx, m.subscriptionId)} • ${formatTime(m.receivedAt)}", style = MaterialTheme.typography.bodySmall)
                         Text("Status: ${if (m.forwardingStatus == Message.STATUS_BLOCKED) "NOT FORWARDED" else m.forwardingStatus}", style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = { messagesVm.deleteEverywhere(ctx, m) }) { Text("Delete") }
                     }
                 }
             }

@@ -64,7 +64,7 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
             Text("Revoke consent")
         }
         Button(onClick = { messagesVm.importExisting(ctx) }, enabled = settings.consentGranted) {
-            Text("Import existing SMS (not forwarded)")
+            Text("Sync with phone SMS store")
         }
         Text("Blocked senders: ${blocked.size}")
         blocked.forEach { b ->
