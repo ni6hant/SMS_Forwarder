@@ -78,6 +78,24 @@ fun SettingsScreen(settingsVm: SettingsViewModel, messagesVm: MessagesViewModel)
             Button(onClick = { SmsProcessor.process(ctx, "CP-blnkit-S", "Your OTP is 1234") }) {
                 Text("Simulate short-code SMS (debug)")
             }
+            if (BuildConfig.DEBUG) {
+                Button(onClick = {
+                    val dest = settings.destination ?: "+919651138892"
+                    val variants = listOf(
+                        "From JD-JIOMRT-S: 936866 is the OTP to log in to your JioMart Account(valid for 3 mins). Do not share it with anyone for security reasons.",
+                        "936866 is the OTP to log in to your JioMart Account(valid for 3 mins). Do not share it with anyone for security reasons.",
+                        "936866 is the OTP to log in to your JioMart Account(valid for 3 mins).",
+                        "Do not share it with anyone for security reasons.",
+                        "936866",
+                        "OTP"
+                    )
+                    variants.forEach { v ->
+                        android.telephony.SmsManager.getDefault().sendTextMessage(dest, null, v, null, null)
+                    }
+                }) {
+                    Text("Send test variants (debug)")
+                }
+            }
         }
     }
 }
