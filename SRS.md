@@ -91,6 +91,14 @@ Build a basic native Android SMS app with visible, user-enabled automatic SMS fo
 - **AC-12:** Test evidence and limitations are documented; no unverified feature is marked complete.
 
 ## 10. Risks and open implementation questions
+### Implementation status (current)
+- Consent gate persisted in Room; forwarding blocked until consent.
+- Import existing SMS (never forwarded) with toast.
+- Inbox/Blocked grouped by sender; conversation drill-down.
+- Dual-SIM identification and subscription-based sending.
+- Contact names shown when READ_CONTACTS granted.
+- Multi-select block/unblock; delete SMS; sync with phone store.
+- STOP reply from destination blocks last forwarded sender.
 - Android version, OEM, carrier, SIM configuration, dual-SIM behavior, and default-handler rules may affect reception and sending.
 - Sideloaded versus Play Store distribution may alter permissible permission/role strategy.
 - The project intentionally does not define MMS, SIM selection UI, export, or cloud backup.
